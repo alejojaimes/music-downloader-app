@@ -12,7 +12,8 @@ const http  = require('http');
 
 const DOWNLOAD_DIR  = path.join(os.homedir(), 'Downloads', 'AppMusic');
 const YTDLP_URL     = 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe';
-const PROGRESS_RE   = /\[download\]\s+([\d.]+)%\s+of\s+([\S]+)\s+at\s+([\S]+)\s+ETA\s+([\S]+)/;
+const YTDLP_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000; // refresh yt-dlp every 3 days
+const PROGRESS_RE  = /\[download\]\s+([\d.]+)%\s+of\s+([\S]+)\s+at\s+([\S]+)\s+ETA\s+([\S]+)/;
 
 let mainWindow;
 let ytDlpPath    = '';
@@ -68,8 +69,12 @@ function downloadFile(url, destPath) {
         res.pipe(out);
         out.on('finish', () => {
           out.close(() => {
-            fs.renameSync(tmp, destPath);
-            resolve();
+            try {
+              fs.renameSync(tmp, destPath);
+              resolve();
+            } catch (err) {
+              reject(err);
+            }
           });
         });
         out.on('error', reject);
@@ -84,14 +89,29 @@ function downloadFile(url, destPath) {
 // yt-dlp bootstrap
 // ---------------------------------------------------------------------------
 
-async function ensureYtDlp() {
-  const binDir = app.getPath('userData');
-  ytDlpPath = path.join(binDir, 'yt-dlp.exe');
+// YouTube changes often and old yt-dlp builds start failing (e.g. HTTP 403),
+// so the binary is refreshed from the latest release when it gets stale.
+async function updateYtDlp() {
+  const target = path.join(app.getPath('userData'), 'yt-dlp.exe');
+  await downloadFile(YTDLP_URL, target);
+  if (process.platform !== 'win32') {
+    try { fs.chmodSync(target, 0o755); } catch { /* ignore */ }
+  }
+  ytDlpPath = target;
+}
 
-  if (!fs.existsSync(ytDlpPath)) {
+function isYtDlpStale(filePath) {
+  try { return Date.now() - fs.statSync(filePath).mtimeMs > YTDLP_MAX_AGE_MS; }
+  catch { return true; }
+}
+
+async function ensureYtDlp() {
+  const target = path.join(app.getPath('userData'), 'yt-dlp.exe');
+
+  if (!fs.existsSync(target)) {
     mainWindow.webContents.send('app:ytdlp-status', { downloading: true });
     try {
-      await downloadFile(YTDLP_URL, ytDlpPath);
+      await updateYtDlp();
     } catch (err) {
       mainWindow.webContents.send('app:ytdlp-status', {
         downloading: false,
@@ -99,11 +119,16 @@ async function ensureYtDlp() {
       });
       return;
     }
-  }
-
-  // Ensure the binary is executable (needed on WSL / Linux)
-  if (process.platform !== 'win32') {
-    try { fs.chmodSync(ytDlpPath, 0o755); } catch { /* ignore */ }
+  } else {
+    if (isYtDlpStale(target)) {
+      mainWindow.webContents.send('app:ytdlp-status', { updating: true });
+      // An update failure is not fatal: keep using the existing binary.
+      try { await updateYtDlp(); } catch { /* ignore */ }
+    }
+    ytDlpPath = target;
+    if (process.platform !== 'win32') {
+      try { fs.chmodSync(ytDlpPath, 0o755); } catch { /* ignore */ }
+    }
   }
 
   mainWindow.webContents.send('app:ytdlp-status', { downloading: false, ready: true });

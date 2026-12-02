@@ -32,6 +32,11 @@ let downloadDir = "";
             return;
         }
 
+        if (status.updating) {
+            msg.textContent = "Actualizando yt-dlp…";
+            return;
+        }
+
         if (status.ready) {
             overlay.style.opacity = "0";
             overlay.style.transition = "opacity .3s";
