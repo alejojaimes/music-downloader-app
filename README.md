@@ -16,6 +16,7 @@ Aplicación de escritorio Windows para descargar música de YouTube en MP3.
 
 | Versión | Fecha | Novedades |
 |---------|-------|-----------|
+| [v1.2.0](https://github.com/Doc-UP-AlejandroJaimes/music-downloader-app/releases/tag/v1.2.0) | 2026-12-02 | Nueva interfaz con branding renovado, animación de arranque, progreso circular, miniaturas en historial, ventana más grande y actualización automática de yt-dlp (corrige error HTTP 403) |
 | [v1.1.0](https://github.com/Doc-UP-AlejandroJaimes/music-downloader-app/releases/tag/v1.1.0) | 2026-05-22 | Eliminar canciones, búsqueda en tiempo real (Copiar/Historial), detección de bitrate de fuente, copia en vez de mover |
 | [v1.0.0](https://github.com/Doc-UP-AlejandroJaimes/music-downloader-app/releases/tag/v1.0.0) | 2026-05-20 | Primera versión estable: descarga MP3, vista previa, copiar canciones, historial |
 
@@ -32,7 +33,7 @@ npm start
 ```
 
 > Al abrir por primera vez, la app descarga automáticamente `yt-dlp.exe` desde GitHub.
-> Este binario se guarda en `%APPDATA%\AppMusic\` y se reutiliza en arranques posteriores.
+> Este binario se guarda en `%APPDATA%\AppMusic\` y se vuelve a descargar automáticamente cuando tiene más de 3 días.
 
 ## Generar instalador .exe
 

@@ -17,7 +17,7 @@
 
 ## Instalación
 
-1. Descarga el archivo **[AppMusic Setup 1.1.0.exe](https://github.com/Doc-UP-AlejandroJaimes/music-downloader-app/releases/download/v1.1.0/AppMusic.Setup.1.1.0.exe)** desde la sección de releases.
+1. Descarga el archivo **[AppMusic Setup 1.2.0.exe](https://github.com/Doc-UP-AlejandroJaimes/music-downloader-app/releases/download/v1.2.0/AppMusic.Setup.1.2.0.exe)** desde la sección de releases.
 2. Haz doble clic en el instalador.
 3. Sigue los pasos del asistente — puedes elegir la carpeta de instalación.
 4. Al finalizar, el acceso directo de **AppMusic** aparecerá en tu escritorio.
@@ -26,7 +26,9 @@
 
 ## Primer uso
 
-La primera vez que abras la app, descargará automáticamente una herramienta interna necesaria para funcionar. Verás el mensaje **"Descargando yt-dlp…"** en pantalla — espera unos segundos, solo ocurre una vez.
+La primera vez que abras la app, descargará automáticamente una herramienta interna necesaria para funcionar. Verás el mensaje **"Descargando yt-dlp…"** en pantalla — espera unos segundos.
+
+Cada pocos días la app actualiza esa herramienta por su cuenta al abrirse (verás **"Afinando el motor de descargas…"**). Esto evita errores cuando YouTube cambia algo.
 
 ---
 
@@ -35,8 +37,8 @@ La primera vez que abras la app, descargará automáticamente una herramienta in
 1. Copia el enlace de YouTube que quieres descargar.
 2. Abre AppMusic y pega el enlace en el campo de texto.
 3. Haz clic en **Vista previa** para ver la información del video.
-4. Selecciona la calidad de audio (320 kbps o 128 kbps).
-5. Haz clic en **Descargar**.
+4. Elige la calidad en **Formatos disponibles** (MP3 320 kbps o 128 kbps).
+5. Haz clic en **Descargar** dentro de la tarjeta de la canción.
 
 Las canciones se guardan automáticamente en:
 
@@ -51,7 +53,7 @@ C:\Users\[tu usuario]\Downloads\AppMusic\
 | Pestaña | Función |
 |---------|---------|
 | **Descargar** | Descarga música desde un enlace de YouTube |
-| **Mover canciones** | Selecciona y mueve archivos MP3 a otra carpeta |
+| **Copiar canciones** | Selecciona canciones y cópialas a otra carpeta, o elimínalas |
 | **Historial** | Consulta y re-descarga canciones anteriores |
 
 ---
