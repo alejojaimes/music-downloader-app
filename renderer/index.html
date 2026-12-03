@@ -11,119 +11,173 @@
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap"
             rel="stylesheet"
         />
         <link rel="stylesheet" href="styles.css" />
     </head>
     <body>
+        <!-- Shared SVG gradient definitions -->
+        <svg width="0" height="0" class="svg-defs" aria-hidden="true">
+            <defs>
+                <linearGradient id="gradOrange" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#FF8C00" />
+                    <stop offset="100%" stop-color="#E05A00" />
+                </linearGradient>
+                <linearGradient id="gradWave" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#FF6B00" stop-opacity="0" />
+                    <stop offset="60%" stop-color="#FF6B00" stop-opacity=".35" />
+                    <stop offset="100%" stop-color="#FF8C00" stop-opacity=".55" />
+                </linearGradient>
+            </defs>
+        </svg>
+
         <!-- ── Title Bar ─────────────────────────────────────────── -->
         <div class="title-bar" id="titleBar">
             <div class="title-bar-left">
-                <svg class="title-logo" viewBox="0 0 24 24" fill="none">
-                    <circle
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="#FF6B00"
-                        stroke-width="1.5"
-                    />
-                    <circle cx="12" cy="12" r="3" fill="#FF6B00" />
-                    <path
-                        d="M12 2 Q14 6 12 9"
-                        stroke="#FF6B00"
-                        stroke-width="1.2"
-                        fill="none"
-                    />
-                    <path
-                        d="M12 15 Q10 18 12 22"
-                        stroke="#FF6B00"
-                        stroke-width="1.2"
-                        fill="none"
-                    />
-                    <path
-                        d="M2 12 Q6 10 9 12"
-                        stroke="#FF6B00"
-                        stroke-width="1.2"
-                        fill="none"
-                    />
-                    <path
-                        d="M15 12 Q18 14 22 12"
-                        stroke="#FF6B00"
-                        stroke-width="1.2"
-                        fill="none"
-                    />
-                </svg>
-                <span class="title-text">APP<span>MUSIC</span></span>
+                <span class="title-dot"></span>
+                <span class="title-text">AppMusic</span>
             </div>
             <div class="title-bar-controls">
                 <button class="wc-btn wc-min" id="btnMin" title="Minimizar">
-                    &#8211;
+                    <svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg>
                 </button>
                 <button class="wc-btn wc-max" id="btnMax" title="Maximizar">
-                    &#9633;
+                    <svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1.5" /></svg>
                 </button>
                 <button class="wc-btn wc-close" id="btnClose" title="Cerrar">
-                    &#10005;
+                    <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" /></svg>
                 </button>
             </div>
         </div>
 
         <!-- ── Boot overlay ──────────────────────────────────────── -->
         <div class="boot-overlay" id="bootOverlay">
-            <div class="boot-spinner"></div>
-            <p class="boot-msg" id="bootMsg">Iniciando AppMusic…</p>
+            <div class="boot-aurora"></div>
+            <div class="boot-stage">
+                <div class="boot-orbit">
+                    <div class="boot-ring"></div>
+                    <div class="boot-vinyl">
+                        <div class="boot-label">
+                            <svg viewBox="0 0 24 24" class="logo-bars">
+                                <rect x="3" y="9" width="2.6" height="6" rx="1.3" />
+                                <rect x="7.3" y="5" width="2.6" height="14" rx="1.3" />
+                                <rect x="11.6" y="2" width="2.6" height="20" rx="1.3" />
+                                <rect x="15.9" y="6" width="2.6" height="12" rx="1.3" />
+                                <rect x="20.2" y="9.5" width="2.6" height="5" rx="1.3" />
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="boot-note n1">♪</span>
+                    <span class="boot-note n2">♫</span>
+                    <span class="boot-note n3">♪</span>
+                </div>
+                <div class="boot-eq" id="bootEq"></div>
+                <h1 class="boot-brand">App<span>Music</span></h1>
+                <p class="boot-msg" id="bootMsg">Iniciando AppMusic…</p>
+                <div class="boot-track"><div class="boot-track-fill"></div></div>
+            </div>
         </div>
 
         <!-- ── Main layout ───────────────────────────────────────── -->
         <div class="layout" id="mainLayout" style="display: none">
             <!-- Sidebar / Tabs -->
             <nav class="sidebar">
-                <button class="tab-btn active" data-tab="download">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path
-                            d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        />
+                <div class="brand">
+                    <svg viewBox="0 0 24 24" class="logo-bars brand-logo">
+                        <rect x="3" y="9" width="2.6" height="6" rx="1.3" />
+                        <rect x="7.3" y="5" width="2.6" height="14" rx="1.3" />
+                        <rect x="11.6" y="2" width="2.6" height="20" rx="1.3" />
+                        <rect x="15.9" y="6" width="2.6" height="12" rx="1.3" />
+                        <rect x="20.2" y="9.5" width="2.6" height="5" rx="1.3" />
                     </svg>
-                    <span>Descargar</span>
-                </button>
-                <button class="tab-btn" data-tab="move">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path
-                            d="M5 12h14M5 12l4-4M5 12l4 4M19 12l-4-4M19 12l-4 4"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        />
-                    </svg>
-                    <span>Copiar canciones</span>
-                </button>
-                <button class="tab-btn" data-tab="history">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path
-                            d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        />
-                    </svg>
-                    <span>Historial</span>
-                </button>
+                    <span class="brand-text">App<span>Music</span></span>
+                </div>
+
+                <div class="tab-list">
+                    <button class="tab-btn active" data-tab="download">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                        <span>Descargar</span>
+                    </button>
+                    <button class="tab-btn" data-tab="move">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect x="8" y="8" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="2" />
+                            <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                        <span>Copiar canciones</span>
+                    </button>
+                    <button class="tab-btn" data-tab="history">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                        <span>Historial</span>
+                    </button>
+                </div>
+
+                <svg class="sidebar-wave" viewBox="0 0 200 160" preserveAspectRatio="none">
+                    <path d="M0 70 C50 30 90 110 140 70 S200 50 200 50 V160 H0Z" fill="url(#gradWave)" opacity=".35" />
+                    <path d="M0 100 C60 60 110 140 160 95 S200 85 200 85 V160 H0Z" fill="url(#gradWave)" opacity=".55" />
+                </svg>
+
+                <div class="sidebar-card">
+                    <span class="sidebar-card-icon">i</span>
+                    <p>Descarga tus canciones favoritas de YouTube</p>
+                </div>
             </nav>
 
             <!-- Content -->
             <main class="content">
                 <!-- ══ TAB: DOWNLOAD ════════════════════════════════════ -->
                 <section class="tab-panel active" id="tab-download">
-                    <h2 class="panel-title">Descargar música</h2>
+                    <header class="hero">
+                        <div class="hero-text">
+                            <h2 class="hero-title">Descargar <span>Música</span></h2>
+                            <p class="hero-sub">
+                                Convierte tus videos de YouTube en archivos de audio de alta calidad.
+                            </p>
+                        </div>
+                        <svg class="hero-art" viewBox="0 0 220 150" aria-hidden="true">
+                            <path class="hero-blob" d="M30 120 C10 70 60 20 120 25 S215 60 205 110 S80 160 30 120Z" />
+                            <text class="hero-note hn1" x="18" y="58">♪</text>
+                            <text class="hero-note hn2" x="44" y="100">♫</text>
+                            <text class="hero-note hn3" x="192" y="48">♪</text>
+                            <!-- headband -->
+                            <path d="M62 92 C62 30 158 30 158 92" fill="none" stroke="#2a2a2a" stroke-width="13" stroke-linecap="round" />
+                            <path d="M62 92 C62 30 158 30 158 92" fill="none" stroke="#e9e3dd" stroke-width="7" stroke-linecap="round" />
+                            <!-- ear cups -->
+                            <rect x="44" y="78" width="30" height="46" rx="14" fill="#e9e3dd" />
+                            <rect x="146" y="78" width="30" height="46" rx="14" fill="#e9e3dd" />
+                            <rect x="56" y="84" width="14" height="34" rx="7" fill="url(#gradOrange)" />
+                            <rect x="150" y="84" width="14" height="34" rx="7" fill="url(#gradOrange)" />
+                            <!-- play badge -->
+                            <rect x="80" y="76" width="60" height="42" rx="12" fill="url(#gradOrange)" class="hero-play" />
+                            <path d="M104 88 L120 97 L104 106Z" fill="#0a0a0a" />
+                        </svg>
+                    </header>
 
-                    <div class="input-row">
+                    <div class="url-bar">
+                        <svg class="url-icon" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            />
+                        </svg>
                         <input
                             type="text"
                             id="urlInput"
@@ -131,78 +185,94 @@
                             placeholder="Pega aquí la URL de YouTube…"
                             spellcheck="false"
                         />
-                        <button class="btn btn-secondary" id="previewBtn">
-                            Vista previa
+                        <button class="btn btn-primary btn-pill" id="previewBtn">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+                                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2" />
+                                <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                            </svg>
+                            <span id="previewBtnLabel">Vista previa</span>
                         </button>
                     </div>
 
-                    <!-- Preview card -->
-                    <div
-                        class="preview-card"
-                        id="previewCard"
-                        style="display: none"
-                    >
-                        <img id="previewThumb" src="" alt="Miniatura" />
-                        <div class="preview-info">
-                            <p class="preview-title" id="previewTitle"></p>
-                            <p class="preview-meta" id="previewMeta"></p>
+                    <!-- Preview -->
+                    <div class="preview-section" id="previewCard" style="display: none">
+                        <h3 class="section-title">Tu música, en un clic</h3>
+                        <div class="preview-grid">
+                            <div class="preview-card">
+                                <div class="preview-thumb">
+                                    <img id="previewThumb" src="" alt="Miniatura" />
+                                    <span class="thumb-play">
+                                        <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg>
+                                    </span>
+                                </div>
+                                <div class="preview-info">
+                                    <p class="preview-title" id="previewTitle"></p>
+                                    <p class="preview-meta" id="previewMeta"></p>
+                                </div>
+                                <button class="btn btn-primary btn-pill" id="downloadBtn" disabled>
+                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+                                        <path
+                                            d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+                                            stroke="currentColor"
+                                            stroke-width="2.2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        />
+                                    </svg>
+                                    Descargar
+                                </button>
+                            </div>
+
+                            <div class="formats-card">
+                                <p class="formats-title">Formatos disponibles</p>
+                                <label class="format-option" id="qualityPill320">
+                                    <input type="radio" name="quality" value="320" checked />
+                                    <span class="format-icon">♫</span>
+                                    <span class="format-text"><b>MP3</b><small>320 kbps</small></span>
+                                    <span class="format-check"></span>
+                                </label>
+                                <label class="format-option" id="qualityPill128">
+                                    <input type="radio" name="quality" value="128" />
+                                    <span class="format-icon">♪</span>
+                                    <span class="format-text"><b>MP3</b><small>128 kbps</small></span>
+                                    <span class="format-check"></span>
+                                </label>
+                            </div>
                         </div>
+                        <p class="quality-note" id="qualityNote" style="display: none"></p>
                     </div>
-
-                    <!-- Quality selector -->
-                    <div class="quality-row">
-                        <span class="quality-label">Calidad:</span>
-                        <label class="radio-pill" id="qualityPill320">
-                            <input
-                                type="radio"
-                                name="quality"
-                                value="320"
-                                checked
-                            />
-                            <span>MP3 · 320 kbps</span>
-                        </label>
-                        <label class="radio-pill" id="qualityPill128">
-                            <input type="radio" name="quality" value="128" />
-                            <span>MP3 · 128 kbps</span>
-                        </label>
-                    </div>
-                    <p
-                        class="quality-note"
-                        id="qualityNote"
-                        style="display: none"
-                    ></p>
-
-                    <!-- Download button -->
-                    <button class="btn btn-primary" id="downloadBtn" disabled>
-                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
-                            <path
-                                d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
-                                stroke="currentColor"
-                                stroke-width="2.2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            />
-                        </svg>
-                        Descargar
-                    </button>
 
                     <!-- Progress -->
-                    <div
-                        class="progress-wrap"
-                        id="progressWrap"
-                        style="display: none"
-                    >
-                        <div class="progress-bar-bg">
-                            <div
-                                class="progress-bar-fill"
-                                id="progressFill"
-                            ></div>
+                    <div class="progress-card" id="progressWrap" style="display: none">
+                        <div class="progress-eq" aria-hidden="true"></div>
+                        <div class="progress-ring">
+                            <svg viewBox="0 0 120 120">
+                                <circle class="ring-bg" cx="60" cy="60" r="52" />
+                                <circle class="ring-fill" id="progressRing" cx="60" cy="60" r="52" />
+                            </svg>
+                            <span class="ring-pct" id="progressPct">0%</span>
                         </div>
-                        <p class="progress-label" id="progressLabel">0%</p>
+                        <div class="progress-body">
+                            <p class="progress-phase" id="progressPhase">Descargando tu música…</p>
+                            <p class="progress-song" id="progressSong"></p>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="progressFill"></div>
+                            </div>
+                            <p class="progress-label" id="progressLabel">0%</p>
+                        </div>
                     </div>
 
                     <!-- Status message -->
                     <div class="status-msg" id="downloadStatus"></div>
+
+                    <!-- Recent history -->
+                    <div class="recent-section" id="recentSection" style="display: none">
+                        <div class="section-head">
+                            <h3 class="section-title">Tu historial</h3>
+                            <button class="link-btn" id="seeAllHistoryBtn">Ver todo →</button>
+                        </div>
+                        <div class="recent-grid" id="recentGrid"></div>
+                    </div>
 
                     <!-- Destination hint -->
                     <p class="dest-hint" id="destHint"></p>
@@ -211,7 +281,10 @@
                 <!-- ══ TAB: MOVE ════════════════════════════════════════ -->
                 <section class="tab-panel" id="tab-move">
                     <div class="panel-header">
-                        <h2 class="panel-title">Copiar canciones</h2>
+                        <div>
+                            <h2 class="panel-title">Copiar <span>canciones</span></h2>
+                            <p class="panel-sub">Selecciona canciones y cópialas a otra carpeta o dispositivo.</p>
+                        </div>
                         <div class="panel-actions">
                             <button class="btn btn-ghost" id="refreshFilesBtn">
                                 <svg viewBox="0 0 24 24" fill="none">
@@ -231,12 +304,18 @@
                         </div>
                     </div>
 
-                    <input
-                        class="search-input"
-                        id="searchFilesInput"
-                        placeholder="Buscar canción…"
-                        spellcheck="false"
-                    />
+                    <div class="search-wrap">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+                            <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                        <input
+                            class="search-input"
+                            id="searchFilesInput"
+                            placeholder="Buscar canción…"
+                            spellcheck="false"
+                        />
+                    </div>
 
                     <div class="file-list" id="fileList">
                         <p class="empty-msg">
@@ -248,42 +327,44 @@
                         <span class="selected-count" id="selectedCount"
                             >0 seleccionadas</span
                         >
-                        <button
-                            class="btn btn-ghost btn-danger"
-                            id="deleteBtn"
-                            disabled
-                        >
-                            <svg
-                                class="btn-icon"
-                                viewBox="0 0 24 24"
-                                fill="none"
+                        <div class="move-footer-actions">
+                            <button
+                                class="btn btn-ghost btn-danger"
+                                id="deleteBtn"
+                                disabled
                             >
-                                <path
-                                    d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                />
-                            </svg>
-                            Eliminar
-                        </button>
-                        <button class="btn btn-primary" id="moveBtn" disabled>
-                            <svg
-                                class="btn-icon"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                            >
-                                <path
-                                    d="M5 12h14M12 5l7 7-7 7"
-                                    stroke="currentColor"
-                                    stroke-width="2.2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                />
-                            </svg>
-                            <span id="moveBtnLabel">Copiar a…</span>
-                        </button>
+                                <svg
+                                    class="btn-icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <path
+                                        d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                                Eliminar
+                            </button>
+                            <button class="btn btn-primary btn-pill" id="moveBtn" disabled>
+                                <svg
+                                    class="btn-icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <path
+                                        d="M5 12h14M12 5l7 7-7 7"
+                                        stroke="currentColor"
+                                        stroke-width="2.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                                <span id="moveBtnLabel">Copiar a…</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="status-msg" id="moveStatus"></div>
@@ -292,7 +373,10 @@
                 <!-- ══ TAB: HISTORY ═════════════════════════════════════ -->
                 <section class="tab-panel" id="tab-history">
                     <div class="panel-header">
-                        <h2 class="panel-title">Historial de descargas</h2>
+                        <div>
+                            <h2 class="panel-title">Historial de <span>descargas</span></h2>
+                            <p class="panel-sub">Todo lo que has descargado, listo para volver a bajar.</p>
+                        </div>
                         <div class="panel-actions">
                             <button
                                 class="btn btn-ghost"
@@ -313,17 +397,32 @@
                                 class="btn btn-ghost btn-danger"
                                 id="clearHistoryBtn"
                             >
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path
+                                        d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
                                 Limpiar
                             </button>
                         </div>
                     </div>
 
-                    <input
-                        class="search-input"
-                        id="searchHistoryInput"
-                        placeholder="Buscar en historial…"
-                        spellcheck="false"
-                    />
+                    <div class="search-wrap">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+                            <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                        <input
+                            class="search-input"
+                            id="searchHistoryInput"
+                            placeholder="Buscar en historial…"
+                            spellcheck="false"
+                        />
+                    </div>
 
                     <div class="history-list" id="historyList">
                         <p class="empty-msg">Sin historial todavía.</p>

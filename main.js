@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, screen } = require('electron');
 const { spawn }  = require('child_process');
 const path  = require('path');
 const os    = require('os');
@@ -26,9 +26,13 @@ let isDownloading = false;
 // ---------------------------------------------------------------------------
 
 function createWindow() {
+  // Tall enough for hero + preview + progress + recent history without
+  // scrolling, but never larger than the user's screen.
+  const { workAreaSize } = screen.getPrimaryDisplay();
   mainWindow = new BrowserWindow({
-    width: 960,
-    height: 640,
+    width: Math.min(1200, Math.round(workAreaSize.width * 0.92)),
+    height: Math.min(860, Math.round(workAreaSize.height * 0.92)),
+    center: true,
     minWidth: 900,
     minHeight: 600,
     frame: false,
@@ -257,11 +261,13 @@ ipcMain.handle('yt:download', async (event, { url, quality }) => {
 
   // Fetch title first for clean filename + history
   let title = 'audio';
+  let thumbnail = '';
   try {
     const infoArgs = [url, '--dump-json', '--no-playlist', '--no-warnings', '--no-check-certificates'];
     const infoOut = await spawnYtDlp(infoArgs);
     const infoJson = parseYtDlpJson(infoOut);
     title = infoJson.title || 'audio';
+    thumbnail = infoJson.thumbnail || '';
   } catch { /* proceed with default */ }
 
   const safeTitle = sanitizeFilename(title);
@@ -310,6 +316,9 @@ ipcMain.handle('yt:download', async (event, { url, quality }) => {
         return reject(new Error(stderr.trim() || `yt-dlp salió con código ${code}`));
       }
 
+      let size = 0;
+      try { size = fs.statSync(finalPath).size; } catch { /* ignore */ }
+
       appendHistory({
         id: Date.now().toString(),
         title,
@@ -317,6 +326,8 @@ ipcMain.handle('yt:download', async (event, { url, quality }) => {
         quality,
         date: new Date().toISOString(),
         filePath: finalPath,
+        thumbnail,
+        size,
       });
 
       send({ percent: 100, phase: 'done' });

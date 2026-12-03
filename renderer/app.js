@@ -23,48 +23,73 @@ let downloadDir = "";
 
         if (status.error) {
             msg.textContent = status.error;
-            msg.style.color = "#FF4444";
+            overlay.classList.remove("is-busy");
+            overlay.classList.add("is-error");
             return;
         }
 
         if (status.downloading) {
             msg.textContent = "Descargando yt-dlp (primera vez)…";
+            overlay.classList.add("is-busy");
             return;
         }
 
         if (status.updating) {
-            msg.textContent = "Actualizando yt-dlp…";
+            msg.textContent = "Afinando el motor de descargas…";
+            overlay.classList.add("is-busy");
             return;
         }
 
         if (status.ready) {
-            overlay.style.opacity = "0";
-            overlay.style.transition = "opacity .3s";
+            msg.textContent = "¡Listo!";
+            overlay.classList.remove("is-busy");
+            document.getElementById("mainLayout").style.display = "flex";
+            loadRecent();
+            requestAnimationFrame(() => overlay.classList.add("is-leaving"));
             setTimeout(() => {
                 overlay.style.display = "none";
-                document.getElementById("mainLayout").style.display = "flex";
-            }, 300);
+            }, 450);
         }
     });
 })();
 
-// ── Tab switching ─────────────────────────────────────────
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        document
-            .querySelectorAll(".tab-btn")
-            .forEach((b) => b.classList.remove("active"));
-        document
-            .querySelectorAll(".tab-panel")
-            .forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(`tab-${target}`).classList.add("active");
+// Equalizer bars for the boot screen and the progress card
+function buildBars(container, count, shape) {
+    for (let i = 0; i < count; i++) {
+        const bar = document.createElement("span");
+        bar.style.setProperty("--i", i);
+        bar.style.setProperty("--h", shape(i / (count - 1)).toFixed(2));
+        container.appendChild(bar);
+    }
+}
+// Bell-shaped wave: tall in the middle, short at the edges
+buildBars(document.getElementById("bootEq"), 29, (t) =>
+    0.25 + 0.75 * Math.sin(Math.PI * t),
+);
+buildBars(document.querySelector(".progress-eq"), 36, (t) =>
+    0.3 + 0.7 * Math.abs(Math.sin(t * 9)),
+);
 
-        if (target === "move") loadFiles();
-        if (target === "history") loadHistory();
-    });
+// ── Tab switching ─────────────────────────────────────────
+function switchTab(target) {
+    document
+        .querySelectorAll(".tab-btn")
+        .forEach((b) => b.classList.toggle("active", b.dataset.tab === target));
+    document
+        .querySelectorAll(".tab-panel")
+        .forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
+
+    if (target === "move") loadFiles();
+    if (target === "history") loadHistory();
+    if (target === "download") loadRecent();
+}
+
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
+document
+    .getElementById("seeAllHistoryBtn")
+    .addEventListener("click", () => switchTab("history"));
 
 // ── Window controls ───────────────────────────────────────
 document
@@ -117,8 +142,9 @@ async function fetchPreview() {
     const url = urlInput.value.trim();
     if (!url) return showDownloadStatus("Ingresa una URL de YouTube.", "error");
 
+    const previewLabel = document.getElementById("previewBtnLabel");
     previewBtn.disabled = true;
-    previewBtn.textContent = "Buscando…";
+    previewLabel.textContent = "Buscando…";
     hideDownloadStatus();
     previewCard.style.display = "none";
     downloadBtn.disabled = true;
@@ -140,7 +166,7 @@ async function fetchPreview() {
 
         updateQualityOptions(info.maxAudioBitrate || 0);
 
-        previewCard.style.display = "flex";
+        previewCard.style.display = "block";
         downloadBtn.disabled = false;
     } catch (err) {
         showDownloadStatus(
@@ -149,7 +175,7 @@ async function fetchPreview() {
         );
     } finally {
         previewBtn.disabled = false;
-        previewBtn.textContent = "Vista previa";
+        previewLabel.textContent = "Vista previa";
     }
 }
 
@@ -169,30 +195,36 @@ async function startDownload() {
     isDownloading = true;
     downloadBtn.disabled = true;
     previewBtn.disabled = true;
+    hideDownloadStatus();
+    document.getElementById("progressSong").textContent =
+        currentPreview.title || "";
+    setProgressPhase("Preparando descarga…");
     showProgress(0);
-    showDownloadStatus("Iniciando descarga…", "info");
 
     window.electronAPI.onProgress((data) => {
         if (data.phase === "done") return; // handled in resolve
 
         if (data.phase === "converting") {
             setProgress(100);
-            showDownloadStatus("Convirtiendo a MP3…", "info");
+            setProgressPhase("Convirtiendo a MP3…");
+            document.getElementById("progressLabel").textContent =
+                "Casi listo";
             return;
         }
 
         const pct = Math.round(data.percent || 0);
         setProgress(pct);
-        let label = `${pct}%`;
-        if (data.speed) label += `  ·  ${data.speed}`;
-        if (data.eta) label += `  ·  ETA ${data.eta}`;
+        setProgressPhase("Descargando tu música…");
+        const label = [data.totalSize, data.speed, data.eta && `ETA ${data.eta}`]
+            .filter(Boolean)
+            .join("  ·  ");
         document.getElementById("progressLabel").textContent = label;
-        showDownloadStatus(`Descargando… ${pct}%`, "info");
     });
 
     try {
         const result = await window.electronAPI.download(url, quality);
         setProgress(100);
+        setProgressPhase("¡Descarga completa!");
         showDownloadStatus(`✓ Descargado: "${result.title}"`, "success");
 
         // Reset
@@ -200,6 +232,7 @@ async function startDownload() {
         currentPreview = null;
         previewCard.style.display = "none";
         downloadBtn.disabled = true;
+        loadRecent();
         setTimeout(() => hideProgress(), 2000);
     } catch (err) {
         showDownloadStatus("Error: " + (err.message || err), "error");
@@ -213,17 +246,24 @@ async function startDownload() {
 
 // Progress helpers
 function showProgress(pct) {
-    document.getElementById("progressWrap").style.display = "block";
+    document.getElementById("progressWrap").style.display = "flex";
     setProgress(pct);
 }
 function hideProgress() {
     document.getElementById("progressWrap").style.display = "none";
     setProgress(0);
 }
+const RING_LENGTH = 2 * Math.PI * 52; // circumference of the progress ring
+
 function setProgress(pct) {
-    document.getElementById("progressFill").style.width =
-        `${Math.min(pct, 100)}%`;
-    document.getElementById("progressLabel").textContent = `${pct}%`;
+    const clamped = Math.max(0, Math.min(pct, 100));
+    document.getElementById("progressFill").style.width = `${clamped}%`;
+    document.getElementById("progressRing").style.strokeDashoffset =
+        RING_LENGTH * (1 - clamped / 100);
+    document.getElementById("progressPct").textContent = `${clamped}%`;
+}
+function setProgressPhase(text) {
+    document.getElementById("progressPhase").textContent = text;
 }
 
 // Status helpers
@@ -297,15 +337,9 @@ function renderFiles() {
             updateMoveBtn();
         });
 
-        const icon = document.createElementNS(
-            "http://www.w3.org/2000/svg",
-            "svg",
-        );
-        icon.setAttribute("viewBox", "0 0 24 24");
-        icon.setAttribute("fill", "none");
-        icon.classList.add("file-icon");
-        icon.innerHTML =
-            '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>';
+        const icon = document.createElement("span");
+        icon.className = "file-icon";
+        icon.innerHTML = NOTE_ICON;
 
         const name = document.createElement("span");
         name.className = "file-name";
@@ -500,14 +534,6 @@ function renderHistoryEntry(entry, container) {
     const item = document.createElement("div");
     item.className = `history-item${entry.fileExists ? "" : " missing"}`;
 
-    // Disc icon
-    const disc = document.createElement("div");
-    disc.className = "history-disc";
-    disc.innerHTML = `<svg viewBox="0 0 24 24" fill="none">
-    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
-    <circle cx="12" cy="12" r="3" fill="currentColor"/>
-  </svg>`;
-
     // Info
     const info = document.createElement("div");
     info.className = "history-info";
@@ -516,12 +542,18 @@ function renderHistoryEntry(entry, container) {
     title.className = "history-title";
     title.textContent = entry.title || "Sin título";
 
-    const meta = document.createElement("div");
+    const meta = document.createElement("p");
     meta.className = "history-meta";
-    meta.innerHTML = `
-    <span class="history-badge quality">${entry.quality || "?"} kbps</span>
-    <span class="history-badge">${formatDate(entry.date)}</span>
-  `;
+    const quality = document.createElement("span");
+    quality.className = "q";
+    quality.textContent = `MP3 · ${entry.quality || "?"} kbps`;
+    meta.append(
+        quality,
+        [formatSize(entry.size), formatDate(entry.date)]
+            .filter(Boolean)
+            .map((s) => `  ·  ${s}`)
+            .join(""),
+    );
 
     info.append(title, meta);
 
@@ -534,29 +566,83 @@ function renderHistoryEntry(entry, container) {
 
     // Re-download button
     const reBtn = document.createElement("button");
-    reBtn.className = "btn-redownload";
-    reBtn.textContent = "Re-descargar";
-    reBtn.title = entry.url;
+    reBtn.className = "icon-btn";
+    reBtn.title = "Volver a descargar";
+    reBtn.innerHTML = DOWNLOAD_ICON;
     reBtn.addEventListener("click", () => triggerRedownload(entry.url));
 
-    item.append(disc, info, reBtn);
+    item.append(createSongThumb(entryThumb(entry)), info, reBtn);
     container.appendChild(item);
 }
 
 function triggerRedownload(url) {
-    // Switch to download tab and prefill URL
-    document
-        .querySelectorAll(".tab-btn")
-        .forEach((b) => b.classList.remove("active"));
-    document
-        .querySelectorAll(".tab-panel")
-        .forEach((p) => p.classList.remove("active"));
-    document.querySelector('[data-tab="download"]').classList.add("active");
-    document.getElementById("tab-download").classList.add("active");
-
+    switchTab("download");
     document.getElementById("urlInput").value = url;
     fetchPreview();
 }
+
+// ── Recent history strip (download tab) ──────────────────
+async function loadRecent() {
+    const section = document.getElementById("recentSection");
+    const grid = document.getElementById("recentGrid");
+    let entries = [];
+    try {
+        entries = await window.electronAPI.getHistory();
+    } catch (_) {}
+
+    if (!entries.length) {
+        section.style.display = "none";
+        return;
+    }
+
+    grid.innerHTML = "";
+    entries.slice(0, 3).forEach((entry) => {
+        const card = document.createElement("div");
+        card.className = "recent-card";
+        card.title = entry.title || "";
+
+        const info = document.createElement("div");
+        info.className = "recent-info";
+        const title = document.createElement("p");
+        title.className = "recent-title";
+        title.textContent = entry.title || "Sin título";
+        const meta = document.createElement("p");
+        meta.className = "recent-meta";
+        meta.textContent = `MP3 · ${entry.quality || "?"} kbps`;
+        info.append(title, meta);
+
+        card.append(createSongThumb(entryThumb(entry)), info);
+        card.addEventListener("click", () => triggerRedownload(entry.url));
+        grid.appendChild(card);
+    });
+    section.style.display = "block";
+}
+
+// Older history entries have no saved thumbnail: derive it from the video id
+function entryThumb(entry) {
+    if (entry.thumbnail) return entry.thumbnail;
+    const m = /(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/.exec(entry.url || "");
+    return m ? `https://i.ytimg.com/vi/${m[1]}/mqdefault.jpg` : "";
+}
+
+function createSongThumb(src) {
+    const thumb = document.createElement("div");
+    thumb.className = "song-thumb";
+    thumb.textContent = "♫";
+    if (src) {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "";
+        img.onerror = () => img.remove();
+        thumb.appendChild(img);
+    }
+    return thumb;
+}
+
+const NOTE_ICON =
+    '<svg viewBox="0 0 24 24" fill="none"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" stroke="currentColor" stroke-width="2"/></svg>';
+const DOWNLOAD_ICON =
+    '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // ════════════════════════════════════════════════════════
 // UTILS
