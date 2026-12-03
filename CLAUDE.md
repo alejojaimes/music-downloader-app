@@ -17,6 +17,8 @@ npm run icon       # regenerate assets/icon.ico from assets/icon.png
 
 There are no tests or lint scripts; verify changes by running the app.
 
+The repo lives on the Windows filesystem and `node_modules` holds Windows binaries, so `npm start` and `npm run build` must run with Windows Node. From WSL, Linux `npm run build` fails with "wine is required"; call the Windows npm instead: `cmd.exe /c "cd /d C:\Users\work\Documents\Github\alejojaimes\music-downloader-app && npm run build"`.
+
 ## Architecture
 
 Three-layer Electron setup with `contextIsolation: true` and `nodeIntegration: false`:

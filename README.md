@@ -1,10 +1,22 @@
 <p align="center">
-  <img src="assets/icon.png" width="100" alt="AppMusic" />
+  <img src="assets/logo.svg" width="100" alt="AppMusic" />
 </p>
 
 # AppMusic — YouTube Music Downloader
 
 Aplicación de escritorio Windows para descargar música de YouTube en MP3.
+
+## Capturas
+
+<p align="center">
+  <img src="docs/screenshots/main.png" width="820" alt="Pestaña Descargar con vista previa y formatos" />
+</p>
+
+| Arranque y actualización de yt-dlp | Descarga en progreso |
+|---|---|
+| <img src="docs/screenshots/boot.png" alt="Pantalla de arranque animada" /> | <img src="docs/screenshots/progress.png" alt="Progreso circular de descarga" /> |
+| **Copiar canciones** | **Historial** |
+| <img src="docs/screenshots/copy.png" alt="Pestaña Copiar canciones" /> | <img src="docs/screenshots/history.png" alt="Pestaña Historial" /> |
 
 ## Stack
 - Electron 28 + Node.js
@@ -51,7 +63,10 @@ AppMusic/
 ├── package.json
 ├── electron-builder.yml
 ├── assets/
-│   └── icon.ico
+│   ├── icon.ico         ← Ícono del ejecutable/instalador
+│   └── logo.svg         ← Logo de la marca (README)
+├── docs/
+│   └── screenshots/
 └── renderer/
     ├── index.html
     ├── styles.css
